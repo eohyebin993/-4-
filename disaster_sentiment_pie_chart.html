@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>재난문자 블로그 반응 분석</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f4f8; /* 연한 블루 그레이 배경 */
+        }
+        .chart-container {
+            width: 80%;
+            max-width: 600px;
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 40, 100, 0.1);
+            border-top: 5px solid #1a73e8; /* 상단 파란색 포인트 */
+        }
+        h2 {
+            color: #1a4a8e;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 700;
+        }
+        .summary {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #e1e8ed;
+            font-size: 0.95em;
+            color: #546e7a;
+            text-align: center;
+            line-height: 1.6;
+        }
+        .date-range {
+            display: block;
+            font-size: 0.85em;
+            color: #90a4ae;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chart-container">
+    <h2>재난문자 관련 블로그 게시글 유형</h2>
+    <canvas id="disasterChart"></canvas>
+    <div class="summary">
+        <strong>총 572개의 게시글 분석 결과</strong>
+        <span class="date-range">분석 기간: 2023.05.21 ~ 2026.05.20 (최근 3년)</span>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('disasterChart').getContext('2d');
+    
+    const data = {
+        labels: ['재난문자 때문에 놀람', '재난문자 끄기/차단', '기타 (정보 공유 등)'],
+        datasets: [{
+            data: [28, 27, 517],
+            backgroundColor: [
+                'rgba(26, 115, 232, 0.8)',   /* 선명한 블루 (놀람) */
+                'rgba(100, 181, 246, 0.8)',  /* 라이트 블루 (끄기) */
+                'rgba(207, 216, 220, 0.8)'   /* 그레이시 블루 (기타) */
+            ],
+            borderWidth: 0,
+            hoverOffset: 15
+        }]
+    };
+
+    const options = {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    font: {
+                        size: 13
+                    },
+                    color: '#455a64'
+                }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                padding: 12,
+                titleFont: { size: 14 },
+                bodyFont: { size: 13 },
+                callbacks: {
+                    label: function(context) {
+                        let label = context.label || '';
+                        if (label) {
+                            label += ': ';
+                        }
+                        let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        let value = context.raw;
+                        let percentage = ((value / total) * 100).toFixed(2) + '%';
+                        return label + value + '건 (' + percentage + ')';
+                    }
+                }
+            }
+        },
+        layout: {
+            padding: 10
+        }
+    };
+
+    new Chart(ctx, {
+        type: 'pie',
+        data: data,
+        options: options
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>재난문자 블로그 키워드 워드클라우드</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3-cloud/1.2.5/d3.layout.cloud.min.js"></script>
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #ffffff;
+        }
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 1000px;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .period {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+        #wordcloud {
+            width: 100%;
+            height: 600px;
+            background-color: #fff;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>재난문자 블로그 게시글 주요 키워드</h2>
+    <div class="period">분석 기간: 2023.05.21 ~ 2026.05.20 | 제목 기준 빈도수 상위 80개</div>
+    <div id="wordcloud"></div>
+</div>
+
+<script>
+    const wordData = [{"text": "산불", "size": 56}, {"text": "오늘", "size": 54}, {"text": "화재", "size": 44}, {"text": "5월", "size": 33}, {"text": "경북", "size": 30}, {"text": "긴급안내", "size": 28}, {"text": "2026", "size": 26}, {"text": "긴급속보", "size": 23}, {"text": "현재", "size": 22}, {"text": "공장", "size": 21}, {"text": "quot", "size": 21}, {"text": "13", "size": 20}, {"text": "18일", "size": 20}, {"text": "2026년", "size": 19}, {"text": "19일", "size": 19}, {"text": "진짜", "size": 18}, {"text": "가은읍", "size": 18}, {"text": "SKT", "size": 18}, {"text": "금일", "size": 18}, {"text": "17일", "size": 18}, {"text": "문경시", "size": 17}, {"text": "11", "size": 15}, {"text": "여름철", "size": 15}, {"text": "아이폰", "size": 15}, {"text": "16일", "size": 15}, {"text": "15일", "size": 15}, {"text": "경기도", "size": 14}, {"text": "차량", "size": 14}, {"text": "공단동", "size": 14}, {"text": "폭염중대경보", "size": 14}, {"text": "설정", "size": 13}, {"text": "갤럭시", "size": 13}, {"text": "고령군", "size": 13}, {"text": "방향", "size": 13}, {"text": "수예리", "size": 13}, {"text": "추천", "size": 13}, {"text": "올여름", "size": 12}, {"text": "장마", "size": 12}, {"text": "기상청", "size": 12}, {"text": "05", "size": 12}, {"text": "부산", "size": 12}, {"text": "휴대폰", "size": 12}, {"text": "12", "size": 12}, {"text": "울주군", "size": 12}, {"text": "10", "size": 12}, {"text": "김포시", "size": 11}, {"text": "17", "size": 11}, {"text": "연기", "size": 11}, {"text": "15", "size": 11}, {"text": "기습", "size": 11}, {"text": "도내동", "size": 11}, {"text": "13일", "size": 11}, {"text": "오후", "size": 10}, {"text": "폭염", "size": 10}, {"text": "고양시", "size": 10}, {"text": "덕양구", "size": 10}, {"text": "14일", "size": 10}, {"text": "구미", "size": 9}, {"text": "날씨", "size": 9}, {"text": "음성군", "size": 9}, {"text": "애프터", "size": 9}, {"text": "페스타", "size": 9}, {"text": "618", "size": 9}, {"text": "효자면", "size": 9}, {"text": "기장군", "size": 9}, {"text": "건물", "size": 8}, {"text": "충북", "size": 8}, {"text": "아이에스에코솔루션", "size": 8}, {"text": "서구", "size": 8}, {"text": "기준", "size": 8}, {"text": "산불이", "size": 8}, {"text": "영상", "size": 8}, {"text": "경보", "size": 8}, {"text": "양서면", "size": 8}, {"text": "만에", "size": 8}, {"text": "실옥동", "size": 8}, {"text": "왕길동", "size": 8}, {"text": "엄선", "size": 8}, {"text": "16", "size": 8}, {"text": "묘리순댓국", "size": 7}];
+
+    const width = 900;
+    const height = 550;
+
+    // Scale for word sizes
+    const sizeScale = d3.scaleLinear()
+        .domain([d3.min(wordData, d => d.size), d3.max(wordData, d => d.size)])
+        .range([20, 100]);
+
+    // Color scale
+    const color = d3.scaleOrdinal(d3.schemeCategory10);
+
+    const layout = d3.layout.cloud()
+        .size([width, height])
+        .words(wordData.map(d => ({text: d.text, size: sizeScale(d.size)})))
+        .padding(5)
+        .rotate(() => (~~(Math.random() * 2) * 90))
+        .font("Pretendard")
+        .fontSize(d => d.size)
+        .on("end", draw);
+
+    layout.start();
+
+    function draw(words) {
+        d3.select("#wordcloud").append("svg")
+            .attr("width", layout.size()[0])
+            .attr("height", layout.size()[1])
+            .append("g")
+            .attr("transform", "translate(" + layout.size()[0] / 2 + "," + layout.size()[1] / 2 + ")")
+            .selectAll("text")
+            .data(words)
+            .enter().append("text")
+            .style("font-size", d => d.size + "px")
+            .style("font-family", "Pretendard")
+            .style("fill", (d, i) => color(i))
+            .attr("text-anchor", "middle")
+            .attr("transform", d => "translate(" + [d.x, d.y] + ")rotate(" + d.rotate + ")")
+            .text(d => d.text)
+            .on("mouseover", function() {
+                d3.select(this).style("opacity", 0.7);
+            })
+            .on("mouseout", function() {
+                d3.select(this).style("opacity", 1);
+            });
+    }
+</script>
+
+</body>
+</html>

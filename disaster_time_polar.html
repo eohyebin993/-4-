@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>재난문자 발송 시간대 분포 (Polar Area)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f8f9fa;
+            padding: 40px 20px;
+            margin: 0;
+        }
+        .chart-container {
+            width: 100%;
+            max-width: 480px; /* 그래프 크기 축소 */
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #1a365d;
+            margin-bottom: 10px;
+            font-size: 1.6rem;
+            text-align: center;
+        }
+        p.subtitle {
+            color: #4a5568;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>재난문자 발송 시간대별 분포</h1>
+    <p class="subtitle">건수 순 정렬 (주중/주말 및 주간/야간)</p>
+    
+    <div class="chart-container">
+        <canvas id="polarChart"></canvas>
+    </div>
+
+    <script>
+        // 데이터 정렬: 건수 내림차순
+        const statsData = {
+            "주중 주간": 11814,
+            "주말 주간": 5755,
+            "주중 야간": 1810,
+            "주말 야간": 974,
+            "심야 (0-6시)": 725
+        };
+
+        const labels = Object.keys(statsData);
+        const values = Object.values(statsData);
+
+        // 블루 계열 투명도 조절 (건수가 높을수록 진한 파란색)
+        const blueColors = [
+            'rgba(13, 71, 161, 0.85)', // 주중 주간 (가장 진함)
+            'rgba(25, 118, 210, 0.75)', // 주말 주간
+            'rgba(33, 150, 243, 0.65)', // 주중 야간
+            'rgba(100, 181, 246, 0.55)',// 주말 야간
+            'rgba(187, 222, 251, 0.45)' // 심야 (가장 연함)
+        ];
+
+        const ctx = document.getElementById('polarChart').getContext('2d');
+        
+        new Chart(ctx, {
+            type: 'polarArea',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '발송 건수',
+                    data: values,
+                    backgroundColor: blueColors,
+                    borderColor: '#ffffff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    r: {
+                        grid: { color: '#f0f0f0' },
+                        ticks: { display: false } // 원형 눈금 숫자 숨김
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(26, 54, 93, 0.9)',
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((context.raw / total) * 100).toFixed(1);
+                                return ` ${context.label}: ${context.raw.toLocaleString()}건 (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

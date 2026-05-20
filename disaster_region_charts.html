@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>광역/지자체별 발송 건수 TOP 5</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f4f8;
+            padding: 40px 20px;
+            margin: 0;
+        }
+        .container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        .chart-box {
+            width: 100%;
+            max-width: 500px;
+        }
+        h1 {
+            color: #1a365d;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+        p.subtitle {
+            color: #4a5568;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>재난문자 발송 상위 5개 지역</h1>
+    <p class="subtitle">발송 건수 기준 광역 지자체 TOP 5 비율</p>
+    
+    <div class="container">
+        <div class="chart-box">
+            <canvas id="pieChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // 상위 5개 데이터 추출
+        const labels = ["경상남도", "경기도", "경상북도", "전라남도", "충청남도"];
+        const values = [5053, 4887, 4645, 3824, 2757];
+        const total = values.reduce((a, b) => a + b, 0);
+
+        // 단일 블루 색상에 투명도(Alpha)만 다르게 적용하여 통일감 부여
+        const baseBlue = 'rgba(25, 118, 210'; // Deep Blue base
+        const bluePalette = [
+            `${baseBlue}, 0.9)`,  // 경상남도 (가장 진함)
+            `${baseBlue}, 0.7)`,  // 경기도
+            `${baseBlue}, 0.55)`, // 경상북도
+            `${baseBlue}, 0.4)`,  // 전라남도
+            `${baseBlue}, 0.25)`  // 충청남도 (가장 연함)
+        ];
+
+        const borderPalette = Array(5).fill(`${baseBlue}, 1)`); // 테두리는 모두 선명한 블루로 통일
+
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 30,
+                        usePointStyle: true,
+                        font: {
+                            size: 14,
+                            family: 'Pretendard'
+                        }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(26, 54, 93, 0.85)',
+                    titleFont: { size: 14 },
+                    bodyFont: { size: 14 },
+                    padding: 12,
+                    displayColors: true,
+                    callbacks: {
+                        label: function(context) {
+                            const value = context.raw;
+                            const percentage = ((value / total) * 100).toFixed(1);
+                            return ` ${context.label}: ${value.toLocaleString()}건 (${percentage}%)`;
+                        }
+                    }
+                }
+            },
+            animation: {
+                animateScale: true,
+                animateRotate: true
+            }
+        };
+
+        // Pie Chart 생성
+        new Chart(document.getElementById('pieChart'), {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: bluePalette,
+                    borderColor: borderPalette, 
+                    borderWidth: 1,
+                    hoverOffset: 15
+                }]
+            },
+            options: chartOptions
+        });
+    </script>
+</body>
+</html>
